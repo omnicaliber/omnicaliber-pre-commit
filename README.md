@@ -12,7 +12,7 @@ Add this to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/omnicaliber/omnicaliber-pre-commit
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: omnicaliber
 ```
@@ -24,7 +24,7 @@ explains the results and how to change which files it checks.
 ## Install the CLI with uv
 
 ```sh
-uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.3.0
+uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.4.0
 ```
 
 ## Supported platforms
@@ -52,7 +52,7 @@ fails if the archive doesn't match the SHA-256 hash in `setup.cfg`.
 ## Versions
 
 Each tag matches a CLI version. If only this package needs a fix, its version gets
-a fourth number: `v0.3.0.1` would still install CLI 0.3.0.
+a fourth number: `v0.4.0.1` would still install CLI 0.4.0.
 
 ## Release a new version
 
@@ -70,8 +70,8 @@ Do this after the CLI release is published. Skip release candidates, because
 4. Merge the change after CI passes, then tag the merged commit:
 
    ```sh
-   git tag -a v0.3.0 -m "OmniCaliber 0.3.0"
-   git push origin v0.3.0
+   git tag -a v0.4.0 -m "OmniCaliber 0.4.0"
+   git push origin v0.4.0
    ```
 
 Nobody can move a version tag after it is pushed.
