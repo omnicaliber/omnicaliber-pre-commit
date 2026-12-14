@@ -6,6 +6,5 @@
   description: Check changed documents and data files with OmniCaliber
   entry: omnicaliber --force-exclude
   language: python
-  files: '(?i)\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|jsonl|ndjson|csv|eml|svg)$'
-  exclude: '(^|/)\.'
+  files: '(?i)\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|toml|jsonl|ndjson|csv|eml|svg|rs|js|jsx|mjs|cjs|ts|mts|cts|tsx|py|pyi)$'
   require_serial: true
