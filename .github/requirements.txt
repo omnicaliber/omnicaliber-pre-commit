@@ -1,0 +1,2 @@
+# The version CI uses. Dependabot updates it.
+pre-commit==4.7.0

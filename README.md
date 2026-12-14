@@ -61,9 +61,12 @@ Do this after the CLI release is published. Skip release candidates, because
 
 1. In `setup.cfg`, replace the old version everywhere and copy the four hashes from
    the release's `SHA256SUMS`.
+
 2. Copy the fields of `.pre-commit-hooks.yaml` from the same tag of
    `omnicaliber/omnicaliber`. Keep `language: python`.
+
 3. Update the version in this README.
+
 4. Merge the change after CI passes, then tag the merged commit:
 
    ```sh
@@ -73,7 +76,14 @@ Do this after the CLI release is published. Skip release candidates, because
 
 Nobody can move a version tag after it is pushed.
 
+## Development
+
+Install the checks with `pre-commit install`. CI runs them, then installs the CLI on
+each supported platform with pre-commit and uv. `main` accepts only pull requests
+that pass.
+
 ## License
 
 [Apache-2.0](LICENSE). Report problems in the
-[OmniCaliber repository](https://github.com/omnicaliber/omnicaliber/issues).
+[OmniCaliber repository](https://github.com/omnicaliber/omnicaliber/issues). Report a
+vulnerability [privately](https://github.com/omnicaliber/omnicaliber-pre-commit/security/advisories/new).
