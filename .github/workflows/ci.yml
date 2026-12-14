@@ -52,6 +52,21 @@ jobs:
           fields() { grep -vE '^ *(#|language:)' "$1"; }
           diff <(fields "$RUNNER_TEMP/upstream.yaml") <(fields .pre-commit-hooks.yaml)
 
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uvx --constraints .github/requirements.txt pre-commit run --all-files --show-diff-on-failure
+
   install:
     needs: versions
     strategy:
@@ -75,7 +90,7 @@ jobs:
       # Runs first, while no other `omnicaliber` is on PATH.
       - name: Install with pre-commit
         run: |
-          uv tool install pre-commit==4.7.0
+          uv tool install pre-commit --constraints .github/requirements.txt
           project="$(mktemp -d)"
           cd "$project"
           git init -q
@@ -111,3 +126,16 @@ jobs:
           reported="$("$(uv tool dir --bin)/omnicaliber" --version | tr -d '\r')"
           echo "$reported"
           test "$reported" = "omnicaliber $CLI_VERSION"
+
+  # The one check that the `main` ruleset requires, so the matrix can change freely.
+  required:
+    if: always()
+    needs: [versions, lint, install]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          test "$RESULTS" = "success success success"
