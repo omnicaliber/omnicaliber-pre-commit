@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Explicit, so Windows uses Git Bash and every platform sets pipefail.
+    shell: bash
+
+jobs:
+  versions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      cli: ${{ steps.versions.outputs.cli }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the package and CLI versions
+        id: versions
+        run: |
+          package="$(sed -n 's/^version = //p' setup.cfg)"
+          # A fourth number marks a fix to this package, not a new CLI.
+          if ! [[ "$package" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(\.[0-9]+)?$ ]]; then
+            echo "::error::setup.cfg has an unexpected version: '$package'."
+            exit 1
+          fi
+          echo "cli=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$package" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $package in setup.cfg."
+            exit 1
+          fi
+          if ! grep -qF "rev: v$package" README.md ||
+            ! grep -qF "omnicaliber-pre-commit@v$package" README.md; then
+            echo "::error::README.md does not show v$package."
+            exit 1
+          fi
+      - name: Compare the hook with the one in the CLI's repository
+        env:
+          CLI_VERSION: ${{ steps.versions.outputs.cli }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/upstream.yaml" \
+            "https://raw.githubusercontent.com/omnicaliber/omnicaliber/v$CLI_VERSION/.pre-commit-hooks.yaml"
+          fields() { grep -vE '^ *(#|language:)' "$1"; }
+          diff <(fields "$RUNNER_TEMP/upstream.yaml") <(fields .pre-commit-hooks.yaml)
+
+  install:
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    env:
+      CLI_VERSION: ${{ needs.versions.outputs.cli }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # Runs first, while no other `omnicaliber` is on PATH.
+      - name: Install with pre-commit
+        run: |
+          uv tool install pre-commit==4.7.0
+          project="$(mktemp -d)"
+          cd "$project"
+          git init -q
+          config() {
+            printf '%s\n' \
+              'repos:' \
+              "  - repo: '$GITHUB_WORKSPACE'" \
+              "    rev: $GITHUB_SHA" \
+              '    hooks:' \
+              '      - id: omnicaliber' \
+              '        verbose: true' \
+              "        args: [$1]" > .pre-commit-config.yaml
+          }
+          echo '{"rules": {"omnicaliber/no-em-dash": {"severity": "error"}}}' > omnicaliber.json
+          printf '# Clean\n\nPlain text.\n' > clean.md
+          printf '# Dash\n\nA dash \342\200\224 here.\n' > dash.md
+          git add .
+
+          config --version
+          pre-commit run --files clean.md | tee version.txt
+          grep -qxF "omnicaliber $CLI_VERSION" <(tr -d '\r' < version.txt)
+
+          config ''
+          pre-commit run --files clean.md
+          status=0
+          pre-commit run --files dash.md > dash.txt || status=$?
+          cat dash.txt
+          test "$status" -eq 1
+          grep -qF omnicaliber/no-em-dash dash.txt
+      - name: Install with uv
+        run: |
+          uv tool install .
+          reported="$("$(uv tool dir --bin)/omnicaliber" --version | tr -d '\r')"
+          echo "$reported"
+          test "$reported" = "omnicaliber $CLI_VERSION"

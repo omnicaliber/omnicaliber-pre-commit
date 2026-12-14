@@ -1,0 +1,4 @@
+# Exact versions, because these packages run while the CLI installs.
+[build-system]
+requires = ["setuptools==84.2.1", "setuptools-download==1.1.0"]
+build-backend = "setuptools.build_meta"

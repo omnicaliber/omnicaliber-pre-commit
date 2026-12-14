@@ -1,0 +1,11 @@
+# Copied from omnicaliber/omnicaliber at the matching tag. CI checks that only
+# `language` and the comments differ. This hook installs the CLI; that one uses
+# the CLI on PATH.
+- id: omnicaliber
+  name: omnicaliber
+  description: Check changed documents and data files with OmniCaliber
+  entry: omnicaliber --force-exclude
+  language: python
+  files: '(?i)\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|jsonl|ndjson|csv|eml|svg)$'
+  exclude: '(^|/)\.'
+  require_serial: true
