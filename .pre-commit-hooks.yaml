@@ -3,7 +3,7 @@
 # the CLI on PATH.
 - id: omnicaliber
   name: omnicaliber
-  description: Check changed documents and data files with OmniCaliber
+  description: Check changed documents, data files, and source code with OmniCaliber
   entry: omnicaliber --force-exclude
   language: python
   files: '(?i)\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|toml|jsonl|ndjson|csv|eml|svg|rs|js|jsx|mjs|cjs|ts|mts|cts|tsx|py|pyi)$'
