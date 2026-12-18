@@ -12,7 +12,7 @@ Add this to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/omnicaliber/omnicaliber-pre-commit
-    rev: v0.10.0
+    rev: v0.11.0
     hooks:
       - id: omnicaliber
 ```
@@ -26,7 +26,7 @@ explains the results and how to change which files it checks.
 ## Use a Python rule
 
 The hook installs the CLI. If your rule uses the [Python worker package](https://pypi.org/project/omnicaliber-worker/),
-pin `omnicaliber-worker==0.10.0` in the rule script and use Python 3.14 or later.
+pin `omnicaliber-worker==0.11.0` in the rule script and use Python 3.14 or later.
 [Run the script with uv](https://www.omnicaliber.com/how-to/python-rule/#run-a-single-file-with-uv)
 so the rule can load its dependencies when Git starts the hook. Make sure Git
 can find `uv` on `PATH`.
@@ -34,7 +34,7 @@ can find `uv` on `PATH`.
 ## Install the CLI with uv
 
 ```sh
-uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.10.0
+uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.11.0
 ```
 
 ## Supported platforms
@@ -62,7 +62,7 @@ fails if the archive doesn't match the SHA-256 hash in `setup.cfg`.
 ## Versions
 
 Each tag matches a CLI version. If only this package needs a fix, its version gets
-a fourth number: `v0.10.0.1` would still install CLI 0.10.0.
+a fourth number: `v0.11.0.1` would still install CLI 0.11.0.
 
 ## Release a new version
 
@@ -80,8 +80,8 @@ Do this after the CLI release is published. Skip release candidates, because
 4. Merge the change after CI passes, then tag the merged commit:
 
    ```sh
-   git tag -a v0.10.0 -m "OmniCaliber 0.10.0"
-   git push origin v0.10.0
+   git tag -a v0.11.0 -m "OmniCaliber 0.11.0"
+   git push origin v0.11.0
    ```
 
 Nobody can move a version tag after it is pushed.
