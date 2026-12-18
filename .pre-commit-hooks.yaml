@@ -4,7 +4,7 @@
 - id: omnicaliber
   name: omnicaliber
   description: Check changed documents, data files, and source code with OmniCaliber
-  entry: omnicaliber --force-exclude
+  entry: omnicaliber check --force-exclude
   language: python
   files: '(?i)\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|toml|jsonl|ndjson|csv|eml|svg|rs|js|jsx|mjs|cjs|ts|mts|cts|tsx|py|pyi)$'
   require_serial: true
