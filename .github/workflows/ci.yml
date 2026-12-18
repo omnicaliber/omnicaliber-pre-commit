@@ -101,8 +101,11 @@ jobs:
               "    rev: $GITHUB_SHA" \
               '    hooks:' \
               '      - id: omnicaliber' \
-              '        verbose: true' \
-              "        args: [$1]" > .pre-commit-config.yaml
+              '        verbose: true' > .pre-commit-config.yaml
+            if [ "$1" = --version ]; then
+              # --version belongs to the CLI, before the check subcommand.
+              echo '        entry: omnicaliber --version' >> .pre-commit-config.yaml
+            fi
           }
           echo '{"rules": {"omnicaliber/no-em-dash": {"severity": "error"}}}' > omnicaliber.json
           printf '# Clean\n\nPlain text.\n' > clean.md
