@@ -6,5 +6,7 @@
   description: Check changed documents, data files, and source code with OmniCaliber
   entry: omnicaliber check --force-exclude --pre-commit
   language: python
-  files: '^omnicaliber\.json5$|(?i:\.(md|markdown|mdx|html|htm|json|jsonld|yaml|yml|toml|jsonl|ndjson|csv|eml|svg|rs|js|jsx|mjs|cjs|ts|mts|cts|tsx|py|pyi))$'
+  args: ["--"]
+  types: []
+  types_or: [file, symlink]
   require_serial: true
