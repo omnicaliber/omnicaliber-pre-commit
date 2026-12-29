@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -52,6 +53,14 @@ jobs:
           fields() { grep -vE '^ *(#|language:)' "$1"; }
           diff <(fields "$RUNNER_TEMP/upstream.yaml") <(fields .pre-commit-hooks.yaml)
 
+      - name: Verify all four release archives
+        env:
+          CLI_VERSION: ${{ steps.versions.outputs.cli }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$CLI_VERSION" -R omnicaliber/omnicaliber -D "$RUNNER_TEMP/cli"
+          python3 .github/check-archives.py "$CLI_VERSION" "$RUNNER_TEMP/cli"
+
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -72,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
+        runner: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-15"]' || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     env:
@@ -87,48 +96,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      # Runs first, while no other `omnicaliber` is on PATH.
-      - name: Install with pre-commit
-        run: |
-          uv tool install pre-commit --constraints .github/requirements.txt
-          project="$(mktemp -d)"
-          cd "$project"
-          git init -q
-          config() {
-            printf '%s\n' \
-              'repos:' \
-              "  - repo: '$GITHUB_WORKSPACE'" \
-              "    rev: $GITHUB_SHA" \
-              '    hooks:' \
-              '      - id: omnicaliber' \
-              '        verbose: true' > .pre-commit-config.yaml
-            if [ "$1" = --version ]; then
-              # --version belongs to the CLI, before the check subcommand.
-              echo '        entry: omnicaliber --version' >> .pre-commit-config.yaml
-            fi
-          }
-          echo '{"rules": {"omnicaliber/no-em-dash": {"severity": "error"}}}' > omnicaliber.json
-          printf '# Clean\n\nPlain text.\n' > clean.md
-          printf '# Dash\n\nA dash \342\200\224 here.\n' > dash.md
-          git add .
-
-          config --version
-          pre-commit run --files clean.md | tee version.txt
-          grep -qxF "omnicaliber $CLI_VERSION" <(tr -d '\r' < version.txt)
-
-          config ''
-          pre-commit run --files clean.md
-          status=0
-          pre-commit run --files dash.md > dash.txt || status=$?
-          cat dash.txt
-          test "$status" -eq 1
-          grep -qF omnicaliber/no-em-dash dash.txt
-      - name: Install with uv
-        run: |
-          uv tool install .
-          reported="$("$(uv tool dir --bin)/omnicaliber" --version | tr -d '\r')"
-          echo "$reported"
-          test "$reported" = "omnicaliber $CLI_VERSION"
+      - name: Install with pre-commit and uv
+        run: bash .github/test-install.sh
 
   # The one check that the `main` ruleset requires, so the matrix can change freely.
   required:
