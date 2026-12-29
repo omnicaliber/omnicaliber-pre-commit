@@ -8,7 +8,11 @@ scratch=$(mktemp -d)
 trap 'rm -r -- "$scratch"' EXIT
 if [[ -z "${GITHUB_ACTIONS:-}" ]]; then
   export UV_TOOL_DIR="$scratch/tools" UV_TOOL_BIN_DIR="$scratch/bin"
-  export PRE_COMMIT_HOME="$scratch/hooks" PATH="$scratch/bin:$PATH"
+  # A missing hook executable must fail even if the same CLI is on PATH.
+  mkdir "$scratch/guard"
+  printf '%s\n' '#!/bin/sh' 'echo "Missing CLI in the hook environment" >&2' 'exit 127' > "$scratch/guard/omnicaliber"
+  chmod +x "$scratch/guard/omnicaliber"
+  export PRE_COMMIT_HOME="$scratch/hooks" PATH="$scratch/guard:$scratch/bin:$PATH"
 fi
 
 uv tool install pre-commit --constraints .github/requirements.txt
