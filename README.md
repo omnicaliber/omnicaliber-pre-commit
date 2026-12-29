@@ -12,7 +12,7 @@ Add this to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/omnicaliber/omnicaliber-pre-commit
-    rev: v0.20.0
+    rev: v0.21.0
     hooks:
       - id: omnicaliber
 ```
@@ -32,7 +32,7 @@ explains the results and how to change which files it checks.
 ## Use a Python rule
 
 The hook installs the CLI. If your rule uses the [Python worker package](https://pypi.org/project/omnicaliber-worker/),
-pin `omnicaliber-worker==0.20.0` in the rule script and use Python 3.14 or later.
+pin `omnicaliber-worker==0.21.0` in the rule script and use Python 3.14 or later.
 [Run the script with uv](https://www.omnicaliber.com/how-to/python-rule/#run-a-single-file-with-uv)
 so the rule can load its dependencies when Git starts the hook. Make sure Git
 can find `uv` on `PATH`.
@@ -40,7 +40,7 @@ can find `uv` on `PATH`.
 ## Install the CLI with uv
 
 ```sh
-uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.20.0
+uv tool install git+https://github.com/omnicaliber/omnicaliber-pre-commit@v0.21.0
 ```
 
 ## Supported platforms
@@ -68,7 +68,7 @@ fails if the archive doesn't match the SHA-256 hash in `setup.cfg`.
 ## Versions
 
 Each tag matches a CLI version. If only this package needs a fix, its version gets
-a fourth number: `v0.20.0.1` would still install CLI 0.20.0.
+a fourth number: `v0.21.0.1` would still install CLI 0.21.0.
 
 ## Release a new version
 
@@ -83,19 +83,32 @@ Do this after the CLI release is published. Skip release candidates, because
 
 3. Update the version in this README.
 
-4. Merge the change after CI passes, then tag the merged commit:
+4. After CI passes, merge the change. On an Apple Silicon Mac with Git, Python
+   3.14 and uv, check out the clean merge commit and run the installation test
+   before tagging. It uses temporary tool and hook directories.
 
    ```sh
-   git tag -a v0.20.0 -m "OmniCaliber 0.20.0"
-   git push origin v0.20.0
+   UV_PYTHON=3.14 bash .github/test-install.sh
+   ```
+
+   If you need a hosted Mac, run the CI workflow manually on the same commit.
+   Confirm that the macOS installation job passed.
+
+5. Tag the verified merge commit:
+
+   ```sh
+   git tag -a v0.21.0 -m "OmniCaliber 0.21.0"
+   git push origin v0.21.0
    ```
 
 Nobody can move a version tag after it is pushed.
 
 ## Development
 
-Install the checks with `pre-commit install`. CI runs them, then installs the CLI on
-each supported platform with pre-commit and uv. `main` accepts only pull requests
+Install the checks with `pre-commit install`. On Linux, CI downloads all four archives and
+checks their hashes against both `SHA256SUMS` and `setup.cfg`. Pushes and pull
+requests test pre-commit and uv on Linux x86-64, Linux Arm64 and Windows.
+Manual runs select macOS for the installation test. `main` accepts only pull requests
 that pass.
 
 ## License
