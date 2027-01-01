@@ -1,4 +1,4 @@
-"""Check the installer pins and the bytes of every published CLI archive."""
+"""Verify the CLI pins and all five release archives."""
 
 import configparser
 import hashlib
@@ -20,17 +20,25 @@ def verify(version: str, directory: Path) -> None:
         pins[url] = fields["sha256"]
 
     lines = (directory / "SHA256SUMS").read_text().splitlines()
-    if len(lines) != 4 or len(pins) != 4:
-        raise ValueError("Expected four CLI archives")
+    worker = f"omnicaliber-worker-{version}.tgz"
+    expected = {url.removeprefix(base) for url in pins}
+    if len(pins) != 4 or worker in expected:
+        raise ValueError("Expected four CLI pins")
+    expected.add(worker)
     for line in lines:
         digest, name = line.split()
-        if Path(name).name != name or pins.pop(base + name) != digest:
+        if Path(name).name != name or name not in expected:
+            raise ValueError(f"Unexpected or duplicate archive: {name}")
+        expected.remove(name)
+        if name != worker and pins.get(base + name) != digest:
             raise ValueError(f"Incorrect installer pin for {name}")
         with (directory / name).open("rb") as archive:
             actual = hashlib.file_digest(archive, "sha256").hexdigest()
         if actual != digest:
             raise ValueError(f"Checksum mismatch for {name}")
         print(f"{name} OK")
+    if expected:
+        raise ValueError(f"Missing archives: {sorted(expected)}")
 
 
 if __name__ == "__main__":
